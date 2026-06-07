@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ParallelLogLab</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <h1>ParallelLogLab</h1>
+        <p>Multithreaded C++ WebAssembly Log Analyzer</p>
+      </div>
+      <div class="runtime-pills" aria-label="Runtime status">
+        <span id="isolation-pill" class="pill">Isolation: checking</span>
+        <span id="hardware-pill" class="pill">Threads: checking</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel controls-panel" aria-labelledby="input-title">
+        <div class="panel-heading">
+          <h2 id="input-title">Input</h2>
+          <span id="input-size" class="muted">No log loaded</span>
+        </div>
+
+        <label class="file-drop" for="file-input">
+          <span>Choose .log or .txt file</span>
+          <input id="file-input" type="file" accept=".log,.txt,text/plain">
+        </label>
+
+        <div class="control-grid">
+          <label>
+            Sample lines
+            <input id="line-count" type="number" min="1" step="1000" value="100000">
+          </label>
+          <label>
+            Seed
+            <input id="seed" type="number" step="1" value="42">
+          </label>
+          <label class="thread-control">
+            <span>Thread count: <strong id="thread-value">1</strong></span>
+            <input id="thread-count" type="range" min="1" value="1">
+          </label>
+        </div>
+
+        <div class="button-row">
+          <button id="generate-button" type="button">Generate sample logs</button>
+          <button id="analyze-button" type="button">Analyze</button>
+          <button id="compare-button" type="button">Compare 1 vs selected threads</button>
+          <button id="benchmark-button" type="button">Benchmark 1,2,4,8</button>
+        </div>
+
+        <div class="status-stack">
+          <p id="runtime-warning" class="warning" hidden>
+            Browser pthreads require cross-origin isolation. Deploy with COOP/COEP headers or use a compatible local server.
+          </p>
+          <p id="status-line" class="status-line" aria-live="polite">Ready.</p>
+          <progress id="progress" max="100" value="0" hidden></progress>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="results-title">
+        <div class="panel-heading">
+          <h2 id="results-title">Results</h2>
+          <span id="wall-time" class="muted">JS wall time: n/a</span>
+        </div>
+
+        <div id="metrics-grid" class="metrics-grid">
+          <div class="metric"><span>Total lines</span><strong id="metric-total">0</strong></div>
+          <div class="metric"><span>Valid lines</span><strong id="metric-valid">0</strong></div>
+          <div class="metric"><span>Invalid lines</span><strong id="metric-invalid">0</strong></div>
+          <div class="metric"><span>Errors</span><strong id="metric-errors">0</strong></div>
+          <div class="metric"><span>Elapsed ms</span><strong id="metric-elapsed">0.000</strong></div>
+          <div class="metric"><span>Throughput MiB/s</span><strong id="metric-throughput">0.000</strong></div>
+          <div class="metric"><span>Avg latency</span><strong id="metric-avg">0.000</strong></div>
+          <div class="metric"><span>p50 / p95 / p99</span><strong id="metric-percentiles">0 / 0 / 0</strong></div>
+        </div>
+
+        <div class="detail-grid">
+          <div>
+            <h3>Status-code distribution</h3>
+            <table>
+              <thead>
+                <tr><th>Status</th><th>Count</th></tr>
+              </thead>
+              <tbody id="status-counts"></tbody>
+            </table>
+          </div>
+          <div>
+            <h3>Top endpoints</h3>
+            <ol id="top-endpoints" class="rank-list"></ol>
+          </div>
+          <div>
+            <h3>Top IPs</h3>
+            <ol id="top-ips" class="rank-list"></ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel benchmark-panel" aria-labelledby="benchmark-title">
+        <div class="panel-heading">
+          <h2 id="benchmark-title">Benchmark</h2>
+          <span id="benchmark-note" class="muted">No benchmark run yet</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Threads</th>
+              <th>Elapsed ms</th>
+              <th>Throughput MiB/s</th>
+              <th>Speedup</th>
+              <th>Bar</th>
+            </tr>
+          </thead>
+          <tbody id="benchmark-body"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

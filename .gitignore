@@ -1,0 +1,11 @@
+# Build outputs
+build/
+build-debug/
+cmake-build-*/
+.emsdk/
+
+# Generated logs and local samples
+*.log
+sample-data/*
+!sample-data/
+!sample-data/.gitkeep

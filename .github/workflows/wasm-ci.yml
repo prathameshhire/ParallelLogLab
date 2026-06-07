@@ -1,0 +1,35 @@
+name: WASM CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-wasm:
+    name: Emscripten pthread build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install host tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ca-certificates git python3 unzip xz-utils
+
+      - name: Build WebAssembly demo
+        env:
+          INSTALL_EMSDK: "1"
+          EMSDK_VERSION: "3.1.64"
+        run: bash scripts/cloudflare_build.sh
+
+      - name: Upload web/dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: parallel-log-lab-web-dist
+          path: web/dist
+          if-no-files-found: error
